@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>X va O o'yini</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #141e30, #243b55);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+        }
+
+        .game {
+            text-align: center;
+            background: #1e293b;
+            padding: 35px;
+            border-radius: 20px;
+            width: 350px;
+            box-shadow: 0 10px 40px #0005;
+        }
+
+        h1 {
+            margin-bottom: 15px;
+            color: #38bdf8;
+        }
+
+        #status {
+            margin: 20px 0;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .cell {
+            height: 90px;
+            background: #334155;
+            border: none;
+            border-radius: 12px;
+            font-size: 40px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .cell:hover {
+            background: #475569;
+            transform: scale(1.04);
+        }
+
+        .cell.x {
+            color: #38bdf8;
+        }
+
+        .cell.o {
+            color: #fb7185;
+        }
+
+        button#restart {
+            margin-top: 25px;
+            padding: 13px 25px;
+            border: none;
+            border-radius: 10px;
+            background: #38bdf8;
+            color: #0f172a;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button#restart:hover {
+            background: #7dd3fc;
+        }
+
+        @media(max-width: 400px) {
+            .game {
+                width: 90%;
+                padding: 20px;
+            }
+            .cell {
+                height: 75px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="game">
+        <h1>X va O</h1>
+
+        <p id="status">Navbat: X</p>
+
+        <div class="board">
+            <button class="cell"></button>
+            <button class="cell"></button>
+            <button class="cell"></button>
+            <button class="cell"></button>
+            <button class="cell"></button>
+            <button class="cell"></button>
+            <button class="cell"></button>
+            <button class="cell"></button>
+            <button class="cell"></button>
+        </div>
+
+        <button id="restart">Qayta boshlash</button>
+    </div>
+
+    <script>
+        const cells = document.querySelectorAll(".cell");
+        const status = document.getElementById("status");
+        const restart = document.getElementById("restart");
+
+        let currentPlayer = "X";
+        let gameActive = true;
+
+        let board = ["", "", "", "", "", "", "", "", ""];
+
+        const winConditions = [
+            [0, 1, 2],
+            [3, 4, 5],
+            [6, 7, 8],
+            [0, 3, 6],
+            [1, 4, 7],
+            [2, 5, 8],
+            [0, 4, 8],
+            [2, 4, 6]
+        ];
+
+        cells.forEach((cell, index) => {
+            cell.addEventListener("click", () => {
+
+                if (board[index] !== "" || !gameActive) {
+                    return;
+                }
+
+                board[index] = currentPlayer;
+                cell.textContent = currentPlayer;
+
+                cell.classList.add(
+                    currentPlayer.toLowerCase()
+                );
+
+                checkWinner();
+
+            });
+        });
+
+        function checkWinner() {
+
+            let winner = false;
+
+            for (let condition of winConditions) {
+
+                const [a, b, c] = condition;
+
+                if (
+                    board[a] !== "" &&
+                    board[a] === board[b] &&
+                    board[b] === board[c]
+                ) {
+                    winner = true;
+                    break;
+                }
+            }
+
+            if (winner) {
+                status.textContent = currentPlayer + " g'olib bo'ldi! 🎉";
+                gameActive = false;
+                return;
+            }
+
+            if (!board.includes("")) {
+                status.textContent = "Durang! 🤝";
+                gameActive = false;
+                return;
+            }
+
+            currentPlayer = currentPlayer === "X" ? "O" : "X";
+
+            status.textContent = "Navbat: " + currentPlayer;
+        }
+
+        restart.addEventListener("click", () => {
+
+            currentPlayer = "X";
+            gameActive = true;
+            board = ["", "", "", "", "", "", "", "", ""];
+
+            status.textContent = "Navbat: X";
+
+            cells.forEach(cell => {
+                cell.textContent = "";
+                cell.classList.remove("x", "o");
+            });
+
+        });
+    </script>
+
+</body>
+</html>
